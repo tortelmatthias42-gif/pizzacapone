@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizzeria CAPONE - Commandez vos pizzas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #D32F2F;
+            --primary-dark: #B71C1C;
+            --secondary: #FFB300;
+            --bg-dark: #1a1a1a;
+            --bg-light: #2a2a2a;
+            --text-light: #ffffff;
+            --text-muted: #b0b0b0;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #0a0a0a 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(211, 47, 47, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 179, 0, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 5rem;
+            color: var(--primary);
+            text-shadow: 3px 3px 0 var(--secondary), 6px 6px 20px rgba(211, 47, 47, 0.5);
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            font-weight: 300;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .admin-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            z-index: 1000;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .admin-toggle:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow);
+        }
+
+        .admin-panel {
+            display: none;
+            background: var(--bg-light);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px var(--shadow);
+            border: 2px solid var(--primary);
+        }
+
+        .admin-panel.active {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .admin-panel h2 {
+            font-family: 'Bebas Neue', cursive;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 2rem;
+            letter-spacing: 2px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .admin-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .admin-item:hover {
+            background: #333;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: #666;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active::before {
+            transform: translateX(24px);
+        }
+
+        .pizzas-section {
+            margin-bottom: 50px;
+        }
+
+        .pizzas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .pizza-card {
+            background: linear-gradient(145deg, var(--bg-light) 0%, #222 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px var(--shadow);
+            transition: all 0.4s;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pizza-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 179, 0, 0.1) 0%, transparent 70%);
+            transition: transform 0.6s;
+        }
+
+        .pizza-card:hover::before {
+            transform: rotate(180deg);
+        }
+
+        .pizza-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 50px rgba(211, 47, 47, 0.4);
+        }
+
+        .pizza-card h3 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.2rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pizza-type {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pizza-price {
+            font-size: 2rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .order-section {
+            background: var(--bg-light);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px var(--shadow);
+            border: 2px solid var(--primary);
+        }
+
+        .order-section h2 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #444;
+            border-radius: 10px;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.2);
+        }
+
+        .supplements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .supplement-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .supplement-item:hover {
+            background: #333;
+        }
+
+        .supplement-item.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .supplement-item input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .supplement-item.disabled input[type="checkbox"] {
+            cursor: not-allowed;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(211, 47, 47, 0.4);
+            width: 100%;
+            margin-top: 20px;
+            font-family: 'Bebas Neue', cursive;
+            letter-spacing: 2px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(211, 47, 47, 0.6);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .info-box {
+            background: rgba(255, 179, 0, 0.1);
+            border-left: 4px solid var(--secondary);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            color: var(--text-muted);
+        }
+
+        .pizza-quantity {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .qty-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .qty-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        .qty-display {
+            font-size: 1.5rem;
+            font-weight: 600;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 3rem;
+            }
+
+            .pizzas-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .supplements-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .success-message {
+            display: none;
+            background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <button class="admin-toggle" onclick="toggleAdmin()">🔧 Gestion Admin</button>
+
+    <div class="container">
+        <header>
+            <h1>PIZZERIA CAPONE</h1>
+            <p class="tagline">Des pizzas artisanales, faites avec passion</p>
+        </header>
+
+        <div class="admin-panel" id="adminPanel">
+            <h2>🔧 Gérer la disponibilité des suppléments</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Activez ou désactivez les suppléments selon votre stock</p>
+            <div class="admin-grid" id="adminGrid"></div>
+        </div>
+
+        <section class="pizzas-section">
+            <div class="pizzas-grid">
+                <div class="pizza-card">
+                    <h3>La Napolitaine</h3>
+                    <p class="pizza-type">🍅 Base tomate</p>
+                    <div class="pizza-price">8,00 €</div>
+                    <p style="color: var(--text-muted);">Une base tomate savoureuse, prête à être personnalisée avec vos suppléments préférés</p>
+                </div>
+
+                <div class="pizza-card">
+                    <h3>La Crème Royale</h3>
+                    <p class="pizza-type">🥛 Base crème</p>
+                    <div class="pizza-price">8,00 €</div>
+                    <p style="color: var(--text-muted);">Une base crémeuse onctueuse, idéale pour une pizza gourmande et personnalisée</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="order-section">
+            <h2>🍕 Passez votre commande</h2>
+            
+            <div class="info-box">
+                💳 Paiement à la livraison ou au retrait - Aucun paiement en ligne requis
+            </div>
+
+            <form id="orderForm" action="https://formspree.io/f/tortelmatthias42@gmail.com" method="POST">
+                <div class="form-group">
+                    <label for="name">Nom complet *</label>
+                    <input type="text" id="name" name="nom" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Téléphone *</label>
+                    <input type="tel" id="phone" name="telephone" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email (optionnel)</label>
+                    <input type="email" id="email" name="email_client">
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Adresse de livraison *</label>
+                    <textarea id="address" name="adresse" rows="3" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>La Napolitaine (Base tomate) - 8,00 € *</label>
+                    <div class="pizza-quantity">
+                        <button type="button" class="qty-btn" onclick="updateQty('napolitaine', -1)">−</button>
+                        <span class="qty-display" id="qty-napolitaine">0</span>
+                        <button type="button" class="qty-btn" onclick="updateQty('napolitaine', 1)">+</button>
+                    </div>
+                    <input type="hidden" id="hidden-napolitaine" name="napolitaine" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label>La Crème Royale (Base crème) - 8,00 € *</label>
+                    <div class="pizza-quantity">
+                        <button type="button" class="qty-btn" onclick="updateQty('creme', -1)">−</button>
+                        <span class="qty-display" id="qty-creme">0</span>
+                        <button type="button" class="qty-btn" onclick="updateQty('creme', 1)">+</button>
+                    </div>
+                    <input type="hidden" id="hidden-creme" name="creme_royale" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Suppléments disponibles (+1,50 € chacun)</label>
+                    <div class="supplements-grid" id="supplementsGrid"></div>
+                    <input type="hidden" id="hidden-supplements" name="supplements">
+                    <input type="hidden" id="hidden-total" name="total_estime">
+                </div>
+
+                <div class="form-group">
+                    <label for="comments">Commentaires / Instructions spéciales</label>
+                    <textarea id="comments" name="commentaires" rows="3" placeholder="Allergies, préférences de cuisson, heure de livraison souhaitée..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="payment">Mode de paiement *</label>
+                    <select id="payment" name="mode_paiement" required>
+                        <option value="">Sélectionnez...</option>
+                        <option value="Espèces à la livraison">Espèces à la livraison</option>
+                        <option value="Carte bancaire à la livraison">Carte bancaire à la livraison</option>
+                        <option value="Espèces au retrait">Espèces au retrait</option>
+                        <option value="Carte bancaire au retrait">Carte bancaire au retrait</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn">Commander maintenant</button>
+            </form>
+
+            <div class="success-message" id="successMessage">
+                ✅ Votre commande a été envoyée avec succès ! Nous vous contacterons très bientôt.
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const supplements = [
+            { id: 'poulet', name: 'Poulet mariné', available: true },
+            { id: 'chorizo', name: 'Chorizo', available: true },
+            { id: 'tomates', name: 'Tomates séchées', available: true },
+            { id: 'artichauts', name: 'Artichauts', available: true },
+            { id: 'champignons', name: 'Champignons', available: true },
+            { id: 'olives', name: 'Olives noires', available: true },
+            { id: 'poivrons', name: 'Poivrons', available: true },
+            { id: 'oignons', name: 'Oignons rouges', available: true },
+            { id: 'mozzarella', name: 'Mozzarella extra', available: true },
+            { id: 'chevre', name: 'Chèvre', available: true }
+        ];
+
+        let pizzaQuantities = {
+            napolitaine: 0,
+            creme: 0
+        };
+
+        function initSupplements() {
+            const grid = document.getElementById('supplementsGrid');
+            const adminGrid = document.getElementById('adminGrid');
+            
+            grid.innerHTML = '';
+            adminGrid.innerHTML = '';
+
+            supplements.forEach(sup => {
+                // Client view
+                const item = document.createElement('div');
+                item.className = `supplement-item ${!sup.available ? 'disabled' : ''}`;
+                item.innerHTML = `
+                    <input type="checkbox" id="sup-${sup.id}" name="supplement" value="${sup.name}" ${!sup.available ? 'disabled' : ''} onchange="updateTotal()">
+                    <label for="sup-${sup.id}" style="margin: 0; cursor: pointer;">${sup.name}</label>
+                `;
+                grid.appendChild(item);
+
+                // Admin view
+                const adminItem = document.createElement('div');
+                adminItem.className = 'admin-item';
+                adminItem.innerHTML = `
+                    <div class="toggle-switch ${sup.available ? 'active' : ''}" onclick="toggleSupplement('${sup.id}')"></div>
+                    <span>${sup.name}</span>
+                `;
+                adminGrid.appendChild(adminItem);
+            });
+        }
+
+        function toggleSupplement(id) {
+            const supplement = supplements.find(s => s.id === id);
+            if (supplement) {
+                supplement.available = !supplement.available;
+                initSupplements();
+            }
+        }
+
+        function toggleAdmin() {
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('active');
+        }
+
+        function updateQty(pizza, change) {
+            pizzaQuantities[pizza] = Math.max(0, pizzaQuantities[pizza] + change);
+            document.getElementById(`qty-${pizza}`).textContent = pizzaQuantities[pizza];
+            document.getElementById(`hidden-${pizza}`).value = pizzaQuantities[pizza];
+            updateTotal();
+        }
+
+        function updateTotal() {
+            const totalPizzas = pizzaQuantities.napolitaine + pizzaQuantities.creme;
+            const supplements = Array.from(document.querySelectorAll('input[name="supplement"]:checked'));
+            const basePrice = 8;
+            const supplementPrice = 1.5;
+            const total = (totalPizzas * basePrice) + (supplements.length * supplementPrice);
+            
+            document.getElementById('hidden-supplements').value = supplements.map(cb => cb.value).join(', ') || 'Aucun';
+            document.getElementById('hidden-total').value = total.toFixed(2) + ' €';
+        }
+
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            const totalPizzas = pizzaQuantities.napolitaine + pizzaQuantities.creme;
+            if (totalPizzas === 0) {
+                e.preventDefault();
+                alert('Veuillez sélectionner au moins une pizza !');
+                return;
+            }
+
+            updateTotal();
+
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.add('show');
+                document.getElementById('orderForm').reset();
+                pizzaQuantities = { napolitaine: 0, creme: 0 };
+                document.getElementById('qty-napolitaine').textContent = '0';
+                document.getElementById('qty-creme').textContent = '0';
+                document.getElementById('hidden-napolitaine').value = '0';
+                document.getElementById('hidden-creme').value = '0';
+
+                setTimeout(() => {
+                    document.getElementById('successMessage').classList.remove('show');
+                }, 5000);
+            }, 100);
+        });
+
+        initSupplements();
+    </script>
+</body>
+</html>
